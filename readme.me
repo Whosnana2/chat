@@ -1,4 +1,8 @@
 запуск локально mvn clean jetty:run
-докер docker compose up --build
 порт ngrok http 8080
 токен ngrok config add-authtoken 34xpqfCNwujoRvpscL0rXNap2dG_6dscvEx4jwgq2L9nny3UK
+
+
+docker compose down
+docker compose build --no-cache
+docker compose up -d

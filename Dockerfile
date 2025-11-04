@@ -1,8 +1,9 @@
-FROM eclipse-temurin:17-jdk AS build
+FROM maven:3.9.6-eclipse-temurin-17 AS builder
 WORKDIR /app
 COPY . .
-RUN ./mvnw -q -e -DskipTests package || mvn -q -e -DskipTests package
+RUN mvn clean package -DskipTests
 
-FROM jetty:11.0.17-jdk17
-COPY --from=build /app/target/chat.war /var/lib/jetty/webapps/ROOT.war
+FROM tomcat:10-jdk17
+WORKDIR /usr/local/tomcat/webapps
+COPY --from=builder /app/target/*.war ROOT.war
 EXPOSE 8080

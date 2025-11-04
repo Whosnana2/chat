@@ -1,15 +1,33 @@
 version: "3.9"
 
 services:
+
+  db:
+    image: mysql:8.0
+    container_name: chat-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 1379513Dima
+      MYSQL_DATABASE: chatapp
+    ports:
+      - "3307:3307"
+    volumes:
+      - mysql-data:/var/lib/mysql
+
   app:
     build: .
     container_name: chat-app
     restart: always
     ports:
       - "8080:8080"
+    depends_on:
+      - db
     environment:
-      DB_HOST: host.docker.internal
+      DB_HOST: db
       DB_PORT: 3306
       DB_NAME: chatapp
       DB_USER: root
       DB_PASS: 1379513Dima
+
+volumes:
+  mysql-data:

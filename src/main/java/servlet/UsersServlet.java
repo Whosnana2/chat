@@ -3,10 +3,9 @@ package servlet;
 import dao.UserDAO;
 import model.User;
 
-import jakarta.servlet.*;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
-import jakarta.servlet.annotation.*;
-
 import java.io.IOException;
 import java.util.List;
 
@@ -17,9 +16,12 @@ public class UsersServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        int currentId = (int) req.getSession().getAttribute("userId");
-        List<User> users = userDAO.findAllExcept(currentId);
+        Integer id = (Integer) req.getSession().getAttribute("userId");
+        if (id == null) { resp.sendRedirect("login"); return; }
+
+        List<User> users = userDAO.listAllExcept(id);
         req.setAttribute("users", users);
-        req.getRequestDispatcher("/users.jsp").forward(req, resp);
+
+        req.getRequestDispatcher("/WEB-INF/views/users.jsp").forward(req, resp);
     }
 }

@@ -2,12 +2,11 @@ package servlet;
 
 import dao.UserDAO;
 import model.User;
-import security.PasswordUtil;
+import util.PasswordUtil;
 
-import jakarta.servlet.*;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
-import jakarta.servlet.annotation.*;
-
 import java.io.IOException;
 
 @WebServlet("/register")
@@ -17,44 +16,23 @@ public class RegisterServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.getRequestDispatcher("/register.jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/register.jsp").forward(req, resp);
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException, ServletException {
-        String firstName = req.getParameter("firstName");
-        String lastName  = req.getParameter("lastName");
-        String login     = req.getParameter("login");
-        String email     = req.getParameter("email");
-        String pass1     = req.getParameter("password");
-        String pass2     = req.getParameter("passwordRepeat");
-
-        if (firstName == null || lastName == null || login == null ||
-                email == null || pass1 == null || !pass1.equals(pass2) ||
-                firstName.isBlank() || lastName.isBlank() || login.isBlank() || email.isBlank()) {
-
-            req.setAttribute("error", "Invalid data or passwords don't match");
-            req.getRequestDispatcher("/register.jsp").forward(req, resp);
-            return;
-        }
-
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         User u = new User();
-        u.setFirstName(firstName);
-        u.setLastName(lastName);
-        u.setLogin(login);
-        u.setEmail(email);
-        u.setPasswordHash(PasswordUtil.hash(pass1));
+        u.setFirstName(req.getParameter("firstName"));
+        u.setLastName(req.getParameter("lastName"));
+        u.setLogin(req.getParameter("login"));
+        u.setEmail(req.getParameter("email"));
+        u.setPasswordHash(PasswordUtil.hashPassword(req.getParameter("password")));
 
-        boolean ok = userDAO.createUser(u);
-        if (!ok) {
-            req.setAttribute("error", "Login or email already exists");
-            req.getRequestDispatcher("/register.jsp").forward(req, resp);
-            return;
+        if (userDAO.createUser(u)) {
+            resp.sendRedirect("login");
+        } else {
+            req.setAttribute("error", "Помилка реєстрації");
+            req.getRequestDispatcher("/WEB-INF/views/register.jsp").forward(req, resp);
         }
-
-        // авто-логін після реєстрації
-        HttpSession session = req.getSession();
-        session.setAttribute("userId", u.getId());
-        resp.sendRedirect(req.getContextPath() + "/users");
     }
 }

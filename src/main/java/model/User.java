@@ -1,11 +1,23 @@
 package model;
 
 public class User {
-    public int getId() {
+
+    private Integer id;
+    private String firstName;
+    private String lastName;
+    private String login;
+    private String email;
+    private String passwordHash;
+    private String avatarUrl;     // /uploads/avatars/xxx.png
+    private boolean online;       // online status
+
+    // --- Getters & Setters ---
+
+    public Integer getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 
@@ -49,12 +61,24 @@ public class User {
         this.passwordHash = passwordHash;
     }
 
-    private int id;
-    private String firstName;
-    private String lastName;
-    private String login;
-    private String email;
-    private String passwordHash;
+    public String getAvatarUrl() {
+        return avatarUrl;
+    }
 
-    // getters/setters
+    public void setAvatarUrl(String avatarUrl) {
+        this.avatarUrl = avatarUrl;
+    }
+
+    public boolean isOnline() {
+        return online;
+    }
+
+    public void setOnline(boolean online) {
+        this.online = online;
+    }
+
+    // Optional convenience method
+    public String getFullName() {
+        return firstName + " " + lastName;
+    }
 }
